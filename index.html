@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBG 招聘进展看板 · 2026 Q1</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+<style>
+/* ========== CSS 变量 ========== */
+:root {
+  --bg-primary: #f5f7ff;
+  --bg-secondary: #eaedff;
+  --bg-card: rgba(255,255,255,0.98);
+  --bg-card-hover: rgba(255,255,255,1);
+  --border-glow: rgba(82,130,255,0.20);
+  --border-active: rgba(82,130,255,0.50);
+  --accent-blue: #4361ee;
+  --accent-cyan: #0abde3;
+  --accent-green: #10ac84;
+  --accent-yellow: #f9a825;
+  --accent-red: #ee5a24;
+  --accent-purple: #8e44ad;
+  --text-primary: #1a1f3c;
+  --text-secondary: #3d5a80;
+  --text-muted: #7886a0;
+  --chart-text: #3d5a80;
+  --table-header-bg: rgba(67,97,238,0.07);
+  --table-row-hover: rgba(67,97,238,0.04);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0d1a2d;
+  --bg-secondary: #132238;
+  --bg-card: rgba(20,40,70,0.95);
+  --border-glow: rgba(80,160,255,0.25);
+  --border-active: rgba(80,160,255,0.50);
+  --accent-blue: #4a9eff;
+  --accent-cyan: #38d9f5;
+  --accent-green: #2ed89a;
+  --accent-yellow: #ffc53d;
+  --accent-red: #ff6b7a;
+  --accent-purple: #b87fff;
+  --text-primary: #e8f0fa;
+  --text-secondary: #a8c4e8;
+  --text-muted: #7a9cc0;
+  --chart-text: #a8c4e8;
+  --table-header-bg: rgba(60,120,200,0.2);
+  --table-row-hover: rgba(80,160,255,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 86% 58% at 50% -20%, rgba(74,158,255,0.15), transparent 68%),
+    linear-gradient(180deg, #0d1a2d 0%, #0a1525 100%);
+}
+
+/* HEADER */
+.header {
+  height:64px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-glow);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px;
+  position:sticky; top:0; z-index:100;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.header-left { display:flex; align-items:center; gap:16px; }
+.header-logo {
+  width:36px; height:36px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+  box-shadow: 0 4px 12px rgba(67,97,238,0.3);
+}
+[data-theme="dark"] .header-logo {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  box-shadow: 0 4px 12px rgba(74,158,255,0.3);
+}
+.header-title { font-size:18px; font-weight:700; letter-spacing:2px; }
+.header-subtitle { font-size:12px; color:var(--text-muted); }
+.header-right { display:flex; align-items:center; gap:12px; }
+
+.theme-toggle {
+  width:36px; height:36px; border-radius:10px;
+  border:1px solid var(--border-glow);
+  background: var(--bg-secondary);
+  cursor:pointer; font-size:18px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s;
+}
+.theme-toggle:hover {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  transform: rotate(15deg);
+}
+
+.time-display { font-size:13px; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+
+/* CONTENT */
+.content { padding:20px 24px; }
+
+/* GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.grid-3-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.mb-16{margin-bottom:16px}
+
+/* CARD */
+.card {
+  background:var(--bg-card);
+  border:1px solid var(--border-glow);
+  border-radius:16px; padding:20px;
+  transition:all 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+[data-theme="dark"] .card {
+  background: linear-gradient(180deg, rgba(12,32,70,0.95) 0%, rgba(9,24,52,0.92) 100%);
+  border-color:rgba(92,220,255,0.30);
+  position:relative;overflow:hidden;
+  box-shadow:0 0 20px rgba(74,158,255,0.1),0 0 40px rgba(56,217,245,0.05);
+}
+[data-theme="dark"] .card::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(135deg,rgba(74,158,255,0.08) 0%,transparent 50%,rgba(56,217,245,0.08) 100%);
+  pointer-events:none;
+}
+[data-theme="dark"] .card:hover{
+  border-color:rgba(74,158,255,0.6);
+  box-shadow:0 0 30px rgba(74,158,255,0.3),0 0 60px rgba(56,217,245,0.2),inset 0 0 20px rgba(74,158,255,0.08);
+}
+[data-theme="dark"] .card:hover::before{
+  background:linear-gradient(135deg,rgba(74,158,255,0.15) 0%,transparent 50%,rgba(56,217,245,0.15) 100%);
+}
+.card:hover { border-color:var(--border-active); }
+.card-title {
+  font-size:13px; color:var(--text-secondary);
+  margin-bottom:16px; font-weight:700;
+}
+.title-icon { display:inline-flex; align-items:center; gap:6px; }
+.title-icon::before {
+  content:''; display:inline-block; width:3px; height:14px;
+  background:var(--accent-blue); border-radius:2px;
+}
+
+/* STAT CARD */
+.stat-card {
+  background:var(--bg-card);
+  border:1px solid var(--border-glow);
+  border-radius:14px; padding:18px;
+  text-align:center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  border-color: var(--border-active);
+}
+[data-theme="dark"] .stat-card {
+  background: linear-gradient(180deg, rgba(30,60,100,0.6), rgba(20,40,70,0.5));
+  border-color: rgba(80,160,255,0.3);
+  position:relative;overflow:hidden;
+  box-shadow:0 0 15px rgba(74,158,255,0.1),0 0 30px rgba(56,217,245,0.05);
+}
+[data-theme="dark"] .stat-card::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(from 0deg,transparent,rgba(74,158,255,0.06),transparent 30%);
+  animation:rotate 6s linear infinite;
+  pointer-events:none;
+}
+[data-theme="dark"] .stat-card:hover{
+  border-color:rgba(74,158,255,0.6);
+  box-shadow:0 0 25px rgba(74,158,255,0.35),0 4px 15px rgba(0,0,0,0.3);
+}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.stat-card.blue{border-color:rgba(67,97,238,0.35)}
+.stat-card.green{border-color:rgba(16,172,132,0.35)}
+.stat-card.yellow{border-color:rgba(249,168,37,0.35)}
+.stat-card.red{border-color:rgba(238,90,36,0.35)}
+.stat-card.purple{border-color:rgba(142,68,173,0.35)}
+
+.sc-label{font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:600}
+.sc-value{
+  font-size:28px;font-weight:700;
+  background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+}
+[data-theme="dark"] .sc-value{filter:drop-shadow(0 0 12px rgba(0,168,255,0.5))}
+.sc-value.green{background:linear-gradient(135deg,var(--accent-green),#00d2a0);-webkit-background-clip:text}
+.sc-value.red{background:linear-gradient(135deg,var(--accent-red),#ff7043);-webkit-background-clip:text}
+.sc-value.yellow{background:linear-gradient(135deg,var(--accent-yellow),#fb8c00);-webkit-background-clip:text}
+.sc-sub{font-size:11px;color:var(--text-muted);margin-top:6px}
+
+/* PROGRESS BAR */
+.prog-item{margin-bottom:16px}
+.prog-item:last-child{margin-bottom:0}
+.prog-header{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:var(--text-secondary);margin-bottom:8px;
+}
+.prog-value{font-weight:600}
+.prog-bar{
+  height:8px;background:rgba(0,0,0,0.1);
+  border-radius:4px;overflow:hidden;
+}
+[data-theme="dark"] .prog-bar{background:rgba(0,0,0,0.3)}
+.prog-fill{
+  height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));
+  transition:width 0.6s ease;
+}
+.prog-fill.green{background:linear-gradient(90deg,var(--accent-green),#00d2a0)}
+.prog-fill.yellow{background:linear-gradient(90deg,var(--accent-yellow),#fb8c00)}
+.prog-fill.red{background:linear-gradient(90deg,var(--accent-red),#ff7043)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;max-height:400px;overflow-y:auto}
+[data-theme="dark"] .table-wrap::-webkit-scrollbar{width:6px}
+[data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb{background:rgba(0,168,255,0.3);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border-glow)}
+th{
+  background:var(--table-header-bg);
+  font-weight:600;color:var(--text-secondary);
+  position:sticky;top:0;z-index:1;
+}
+tr:hover{background:var(--table-row-hover)}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;
+}
+.badge-blue{background:rgba(67,97,238,0.15);color:#4361ee}
+.badge-green{background:rgba(16,172,132,0.15);color:#10ac84}
+.badge-yellow{background:rgba(249,168,37,0.15);color:#e65100}
+.badge-red{background:rgba(238,90,36,0.15);color:#ee5a24}
+.badge-purple{background:rgba(142,68,173,0.15);color:#8e44ad}
+[data-theme="dark"] .badge-blue{background:rgba(0,168,255,0.2);color:#00a8ff}
+[data-theme="dark"] .badge-green{background:rgba(0,255,136,0.2);color:#00ff88}
+[data-theme="dark"] .badge-yellow{background:rgba(255,215,0,0.2);color:#ffd700}
+[data-theme="dark"] .badge-red{background:rgba(255,71,87,0.2);color:#ff4757}
+[data-theme="dark"] .badge-purple{background:rgba(165,94,234,0.2);color:#a55eea}
+
+/* DIVIDER */
+.divider {
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--border-glow),transparent);
+  margin:24px 0 16px;
+}
+
+/* SECTION TITLE */
+.section-title{
+  font-size:16px;font-weight:700;color:var(--text-primary);
+  margin-bottom:16px;letter-spacing:1px;
+}
+
+/* SPECIAL SECTIONS */
+.section-label{
+  font-size:12px;color:var(--text-muted);margin:20px 0 12px;font-weight:600;letter-spacing:0.5px
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">📋</div>
+    <div>
+      <div class="header-title">CBG 招聘进展看板</div>
+      <div class="header-subtitle">2026 Q1 数据 · 截至4月9日</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="time-display" id="current-time"></span>
+    <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌓</button>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<div class="content">
+  
+  <!-- 整体招聘进展看板 -->
+  <div class="section-title" style="display:flex;align-items:center;gap:8px">
+    <span style="font-size:20px">📊</span>
+    <span>整体招聘进展看板</span>
+    <span style="font-size:12px;color:var(--text-muted);font-weight:400;margin-left:8px">2026 Q1</span>
+  </div>
+  <div class="kpi-grid mb-16">
+    <div class="stat-card blue">
+      <div class="sc-label">岗位总需求</div>
+      <div class="sc-value" id="kpi-total-demand">128</div>
+      <div class="sc-sub" id="kpi-demand-done">已完成 81</div>
+    </div>
+    <div class="stat-card green">
+      <div class="sc-label">完成率</div>
+      <div class="sc-value green" id="kpi-complete-rate">63%</div>
+      <div class="sc-sub">口径：已入职+待入职 / 总需求</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="sc-label">累计Offer</div>
+      <div class="sc-value yellow" id="kpi-offer-total">134</div>
+      <div class="sc-sub">发放总数</div>
+    </div>
+    <div class="stat-card green">
+      <div class="sc-label">已入职</div>
+      <div class="sc-value green" id="kpi-onboarded">65</div>
+      <div class="sc-sub">实际到岗人数</div>
+    </div>
+    <div class="stat-card red">
+      <div class="sc-label">放弃入职</div>
+      <div class="sc-value red" id="kpi-rejected">32</div>
+      <div class="sc-sub" id="kpi-reject-rate">放弃率 23.9%</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="sc-label">待入职</div>
+      <div class="sc-value" id="kpi-pending">16</div>
+      <div class="sc-sub">已确认Offer</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">录用流程中</div>
+      <div class="sc-value" id="kpi-remaining">15</div>
+      <div class="sc-sub">审批中</div>
+    </div>
+    <div class="stat-card red">
+      <div class="sc-label">审批驳回</div>
+      <div class="sc-value red" id="kpi-rejected-count">6</div>
+      <div class="sc-sub">Offer审批驳回</div>
+    </div>
+  </div>
+
+  <!-- 需求完成进度 -->
+  <div class="grid-2 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="title-icon">✅ 需求完成进度</span></div>
+      <div class="prog-item">
+        <div class="prog-header">
+          <span>整体需求完成率</span>
+          <span class="prog-value" id="prog-done-val">63%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill green" id="prog-done-bar" style="width:63%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px">口径：已入职+待入职 / 总需求（(65+16)/128）</div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header">
+          <span>Offer入职转化率</span>
+          <span class="prog-value" id="prog-offer-val">67.7%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-offer-bar" style="width:67.7%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px">口径：已入职÷Offer发放数（65÷96=67.7%）</div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header">
+          <span>Offer发放率</span>
+          <span class="prog-value" id="prog-a-val">75%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill yellow" id="prog-a-bar" style="width:75%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px">口径：Offer发放数÷总需求（96÷128=75%）</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🔽 招聘漏斗</span></div>
+      <div id="chart-funnel" style="height:180px"></div>
+    </div>
+  </div>
+
+  <!-- 专项招聘看板 -->
+  <div class="section-label">🎯 专项招聘看板</div>
+  <div class="grid-4 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="title-icon">✈️ 出海整体招聘</span></div>
+      <div class="prog-item">
+        <div class="prog-header"><span>总需求</span><span class="prog-value" id="overseas-demand">58</span></div>
+        <div class="prog-bar"><div class="prog-fill green" id="overseas-done-bar" style="width:55.2%"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>已完成</span><span class="prog-value green" id="overseas-done">32</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>已入职</span><span class="prog-value green" id="overseas-onboard">26</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>待入职</span><span class="prog-value yellow" id="overseas-pending">6</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>录用流程中</span><span class="prog-value" id="overseas-remaining">9</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>放弃入职</span><span class="prog-value red" id="overseas-rejected">17</span></div>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">口径：已入职+待入职 / 总需求（32÷58）</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🌏 出海海外(Base海外)</span></div>
+      <div class="prog-item">
+        <div class="prog-header"><span>总需求</span><span class="prog-value" id="overseas-base-demand">25</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="overseas-base-done-bar" style="width:28%"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>已完成</span><span class="prog-value" id="overseas-base-done">7</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>已入职</span><span class="prog-value green" id="overseas-base-onboard">4</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>待入职</span><span class="prog-value yellow" id="overseas-base-pending">3</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>录用流程中</span><span class="prog-value" id="overseas-base-remaining">4</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>放弃入职</span><span class="prog-value red" id="overseas-base-rejected">7</span></div>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">口径：已入职+待入职 / 总需求（7÷25=28%）</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🏆 A类岗位招聘</span></div>
+      <div class="prog-item">
+        <div class="prog-header"><span>总需求</span><span class="prog-value" id="a-demand">12</span></div>
+        <div class="prog-bar"><div class="prog-fill purple" id="a-done-bar" style="width:58.3%"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>已完成</span><span class="prog-value purple" id="a-done">7</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>已入职</span><span class="prog-value green" id="a-onboard">5</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>待入职</span><span class="prog-value yellow" id="a-pending">2</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>录用流程中</span><span class="prog-value" id="a-remaining">1</span></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header"><span>放弃入职</span><span class="prog-value red" id="a-rejected">3</span></div>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">口径：已入职+待入职 / 总需求（7÷12）</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">📊 招聘需求对比</span></div>
+      <div id="chart-demand-compare" style="height:180px"></div>
+    </div>
+  </div>
+
+  <!-- 招聘来源分布 + 月度招聘趋势 -->
+  <div class="section-label">📣 招聘来源分布</div>
+  <div class="grid-3-row mb-16">
+    <div class="card">
+      <div class="card-title"><span class="title-icon">📣 Offer候选人来源分布（134人）</span></div>
+      <div id="chart-source-offer" style="height:260px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🏆 已入职人员来源分布（65人）</span></div>
+      <div id="chart-source-onboard" style="height:260px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">📈 月度招聘趋势</span></div>
+      <div id="chart-trend" style="height:260px"></div>
+    </div>
+  </div>
+
+
+  <div class="section-label">📊 人才质量分析</div>
+  
+  <div class="grid-2 mb-16">
+    <div class="stat-card yellow">
+      <div class="sc-label">入职目标院校占比</div>
+      <div class="sc-value yellow" id="quality-joined-target-value">92%</div>
+      <div class="sc-sub">
+        门槛线 <b style="color:var(--accent-red)">95%</b>
+        <span style="color:var(--accent-red);margin-left:4px">↓ -3pp</span>
+      </div>
+    </div>
+    <div class="stat-card purple">
+      <div class="sc-label">入职985/211占比</div>
+      <div class="sc-value" id="quality-joined-elite-value">82%</div>
+      <div class="sc-sub">
+        门槛线 <b style="color:var(--accent-red)">70%</b>
+        <span style="color:var(--accent-green);margin-left:4px">↑ +12pp</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🎯 入职人员目标院校 vs 门槛线对比</span></div>
+      <div id="chart-threshold" style="height:220px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🎓 入职人员学历分布（65人）</span></div>
+      <div id="chart-edu-joined" style="height:220px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🏫 已入职目标院校分布（65人）</span></div>
+      <div id="chart-school-joined" style="height:220px"></div>
+    </div>
+  </div>
+
+  <!-- ========== 新增：Offer状态结构 ========== -->
+  <div class="section-label">🔄 Offer发放状态结构</div>
+  <div class="grid-2 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🍩 Offer发放结果分布</span></div>
+      <div id="chart-offer-status" style="height:260px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">📉 放弃入职原因分析 <span style="font-size:11px;color:var(--accent-red);font-weight:400">（占 Offer 发放 33.3%）</span></span></div>
+      <div id="chart-reject-reason" style="height:260px"></div>
+    </div>
+  </div>
+
+  <!-- ========== 新增：岗位序列 & 渠道转化 ========== -->
+  <div class="grid-2 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="title-icon">🏗️ 入职人员岗位序列分布</span></div>
+      <div id="chart-sequence" style="height:280px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="title-icon">⚡ 各渠道 Offer → 入职转化率对比</span></div>
+      <div id="chart-channel-conv" style="height:280px"></div>
+    </div>
+  </div>
+
+
+<script>
+// ========== 数据 ==========
+const DATA = {
+  recruitOverview: {
+    totalDemand: 128,
+    done: 81,
+    offer: 134,
+    onboarded: 65,
+    rejected: 32,
+    pending: 16,
+    remaining: 15
+  },
+  funnel: {
+    需求: 128,
+    Offer发放: 96,
+    已入职: 65,
+    放弃入职: 32
+  },
+  overseas: {
+    demand: 58, done: 26, offer: 41, onboard: 26
+  },
+  overseasBase: {
+    demand: 25, done: 7, offer: 11, onboard: 4, rejected: 7, remaining: 4, pending: 3
+  },
+  aClass: {
+    demand: 12, done: 7, onboard: 5
+  },
+  // Offer候选人来源 (134人，统一后)
+  sourceOffer: [
+    { name: 'BOSS直聘', value: 93 },
+    { name: '猎头来源', value: 28 },
+    { name: '内部推荐', value: 2 },
+    { name: '离职返聘', value: 2 },
+    { name: '内推', value: 2 },
+    { name: '脉脉', value: 2 },
+    { name: '内部转岗', value: 1 },
+    { name: '猎聘', value: 1 },
+    { name: '其他', value: 3 }
+  ],
+  // 已入职来源 (65人，统一后)
+  sourceOnboard: [
+    { name: 'BOSS直聘', value: 50 },
+    { name: '猎头来源', value: 10 },
+    { name: '内部推荐', value: 2 },
+    { name: '内部转岗', value: 1 },
+    { name: '脉脉', value: 1 },
+    { name: '猎聘', value: 1 }
+  ],
+  // 月度招聘趋势 (Q1 - 按offer发放月份)
+  trend: {
+    months: ['10月', '11月', '12月', '1月', '2月', '3月'],
+    demand: [2, 4, 11, 39, 16, 28],
+    onboard: [2, 4, 10, 32, 8, 5]
+  },
+  // 人才质量数据 (Q1实际数据)
+  quality: {
+    offerTargetRate: 92.3,
+    offerEliteRate: 82.0,
+    joinedTargetRate: 92.3,
+    joinedEliteRate: 82.0,
+    targetThreshold: 95,
+    eliteThreshold: 70
+  },
+  // Offer候选人学历分布 (134人)
+  eduDist: [
+    { name: '本科', value: 83 },
+    { name: '硕士', value: 50 },
+    { name: '博士', value: 1 }
+  ],
+  // Offer候选人目标院校分布 (134人)
+  schoolDist: [
+    { name: '一类目标人才', value: 99 },
+    { name: '二类目标人才', value: 19 },
+    { name: '非目标人才', value: 16 }
+  ],
+  // 已入职学历分布 (65人)
+  eduDistJoined: [
+    { name: '本科', value: 39 },
+    { name: '硕士', value: 25 },
+    { name: '博士', value: 1 }
+  ],
+  // 已入职目标院校分布 (65人)
+  schoolDistJoined: [
+    { name: '一类目标人才', value: 51 },
+    { name: '二类目标人才', value: 9 },
+    { name: '非目标人才', value: 5 }
+  ],
+  // Offer发放结果分布
+  offerStatus: [
+    { name: '已入职', value: 65 },
+    { name: '放弃入职', value: 32 },
+    { name: '待入职', value: 16 },
+    { name: '录用流程中', value: 15 },
+    { name: '录用审批驳回', value: 6 }
+  ],
+  // 放弃入职原因分布（按数量降序）
+  rejectReasons: [
+    { name: '薪资原因', value: 11 },
+    { name: '平台原因', value: 5 },
+    { name: '地点原因', value: 4 },
+    { name: '个人原因', value: 3 },
+    { name: '地点+平台', value: 1 },
+    { name: '业务原因', value: 1 }
+  ].sort((a, b) => b.value - a.value),
+  // 入职岗位序列分布（按数量降序）
+  sequence: [
+    { name: '销售序列', value: 10, highlight: true },
+    { name: '产品运营序列', value: 9, highlight: true },
+    { name: '软件开发序列', value: 9, highlight: true },
+    { name: '咨询序列', value: 9, highlight: false },
+    { name: '产品序列', value: 7, highlight: false },
+    { name: '商务序列', value: 6, highlight: false },
+    { name: '设计序列', value: 4, highlight: false },
+    { name: '市场序列', value: 4, highlight: false },
+    { name: '品牌序列', value: 3, highlight: false },
+    { name: '软件测试序列', value: 2, highlight: false },
+    { name: '交付项目管理序列', value: 1, highlight: false },
+    { name: '人力资源序列', value: 1, highlight: false }
+  ].sort((a, b) => b.value - a.value),
+  // 渠道转化率对比（主渠道）
+  channelConv: [
+    { name: 'BOSS直聘', offer: 93, onboard: 50 },
+    { name: '猎头-瀚纳威尔', offer: 6, onboard: 4 },
+    { name: '猎头-明欣利安', offer: 7, onboard: 2 },
+    { name: '内部推荐', offer: 2, onboard: 2 },
+    { name: '脉脉', offer: 2, onboard: 1 },
+    { name: '猎聘', offer: 1, onboard: 1 }
+  ]
+};
+
+// ========== 主题切换 ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+  initCharts();
+}
+
+// ========== 时间显示 ==========
+function updateTime() {
+  const now = new Date();
+  document.getElementById('current-time').textContent = 
+    now.toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// ========== 图表 ==========
+let chartFunnel, chartSourceOffer, chartSourceOnboard, chartTrend, chartDemand;
+let chartThreshold, chartEduJoined, chartSchoolJoined;
+let chartOfferStatus, chartRejectReason, chartSequence, chartChannelConv;
+
+function initCharts() {
+  const theme = document.documentElement.getAttribute('data-theme');
+  const isDark = theme === 'dark';
+  const textColor = isDark ? '#a8c4e8' : '#3d5a80';
+  const bgColor = isDark ? 'rgba(20,40,70,0.95)' : 'rgba(255,255,255,0.98)';
+  const axisColor = isDark ? 'rgba(80,160,255,0.25)' : 'rgba(67,97,238,0.18)';
+  const splitColor = isDark ? 'rgba(80,160,255,0.08)' : 'rgba(67,97,238,0.04)';
+
+  // 招聘漏斗
+  chartFunnel = echarts.init(document.getElementById('chart-funnel'));
+  chartFunnel.setOption({
+    tooltip: { trigger: 'item' },
+    backgroundColor: 'transparent',
+    color: [isDark ? '#4a9eff' : '#4361ee', isDark ? '#ffc53d' : '#f9a825', isDark ? '#2ed89a' : '#10ac84', isDark ? '#ff6b7a' : '#ee5a24'],
+    series: [{
+      type: 'funnel',
+      left: '10%', top: 10, bottom: 10, width: '80%',
+      min: 0, max: 128,
+      label: { show: true, position: 'inside', color: '#fff', fontSize: 11 },
+      itemStyle: { borderRadius: 4 },
+      data: [
+        { value: 128, name: '需求 128' },
+        { value: 96, name: 'Offer发放 96' },
+        { value: 65, name: '已入职 65' },
+        { value: 32, name: '放弃入职 32' }
+      ]
+    }]
+  });
+
+  // Offer候选人来源分布
+  chartSourceOffer = echarts.init(document.getElementById('chart-source-offer'));
+  chartSourceOffer.setOption({
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    backgroundColor: bgColor,
+    legend: { orient: 'vertical', right: 8, top: 'center', textStyle: { color: textColor, fontSize: 10 }, itemWidth: 8 },
+    color: [isDark ? '#4a9eff' : '#4361ee', isDark ? '#ffc53d' : '#f9a825', isDark ? '#2ed89a' : '#10ac84', isDark ? '#ff6b7a' : '#ee5a24', isDark ? '#b87fff' : '#8e44ad', isDark ? '#38d9f5' : '#0abde3', isDark ? '#b87fff' : '#a55eea'],
+    series: [{
+      type: 'pie',
+      radius: ['38%', '68%'],
+      center: ['35%', '50%'],
+      label: { show: false },
+      data: DATA.sourceOffer
+    }]
+  });
+
+  // 已入职来源分布
+  chartSourceOnboard = echarts.init(document.getElementById('chart-source-onboard'));
+  chartSourceOnboard.setOption({
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    backgroundColor: bgColor,
+    legend: { orient: 'vertical', right: 8, top: 'center', textStyle: { color: textColor, fontSize: 10 }, itemWidth: 8 },
+    color: [isDark ? '#2ed89a' : '#10ac84', isDark ? '#ffc53d' : '#f9a825', isDark ? '#4a9eff' : '#4361ee', isDark ? '#ff6b7a' : '#ee5a24', isDark ? '#b87fff' : '#8e44ad', isDark ? '#38d9f5' : '#0abde3'],
+    series: [{
+      type: 'pie',
+      radius: ['38%', '68%'],
+      center: ['35%', '50%'],
+      label: { show: false },
+      data: DATA.sourceOnboard
+    }]
+  });
+
+  // 月度趋势
+  chartTrend = echarts.init(document.getElementById('chart-trend'));
+  chartTrend.setOption({
+    tooltip: { trigger: 'axis' },
+    backgroundColor: bgColor,
+    legend: { data: ['Offer发放', '已入职'], textStyle: { color: textColor } },
+    grid: { left: 40, right: 20, top: 40, bottom: 30 },
+    xAxis: { type: 'category', data: DATA.trend.months, axisLabel: { color: textColor }, axisLine: { lineStyle: { color: axisColor } } },
+    yAxis: { type: 'value', axisLabel: { color: textColor }, splitLine: { lineStyle: { color: splitColor } } },
+    series: [
+      { name: 'Offer发放', type: 'bar', data: DATA.trend.demand, itemStyle: { color: isDark ? '#4a9eff' : '#4361ee' } },
+      { name: '已入职', type: 'bar', data: DATA.trend.onboard, itemStyle: { color: isDark ? '#2ed89a' : '#10ac84' } }
+    ]
+  });
+
+  // 需求对比
+  chartDemand = echarts.init(document.getElementById('chart-demand-compare'));
+  chartDemand.setOption({
+    tooltip: { trigger: 'axis' },
+    backgroundColor: bgColor,
+    legend: { data: ['总需求', '已入职'], textStyle: { color: textColor } },
+    grid: { left: 40, right: 20, top: 40, bottom: 30 },
+    xAxis: { type: 'category', data: ['出海', '出海海外', 'A类岗位'], axisLabel: { color: textColor }, axisLine: { lineStyle: { color: axisColor } } },
+    yAxis: { type: 'value', axisLabel: { color: textColor }, splitLine: { lineStyle: { color: splitColor } } },
+    series: [
+      { name: '总需求', type: 'bar', data: [58, 25, 12], itemStyle: { color: isDark ? '#4a9eff' : '#4361ee' } },
+      { name: '已完成', type: 'bar', data: [32, 7, 7], itemStyle: { color: isDark ? '#2ed89a' : '#10ac84' } }
+    ]
+  });
+
+  // ========== 人才质量分析图表 ==========
+  const q = DATA.quality;
+  const categories = ['入职\n目标院校', '入职\n985/211'];
+  const actualVals = [q.joinedTargetRate, q.joinedEliteRate];
+  const thresholds = [q.targetThreshold, q.eliteThreshold];
+
+  // 门槛线对比图
+  chartThreshold = echarts.init(document.getElementById('chart-threshold'));
+  chartThreshold.setOption({
+    backgroundColor: bgColor,
+    grid: { left: 50, right: 30, top: 30, bottom: 50 },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: params => {
+        const cat = params[0].name.replace('\n', ' ');
+        let html = `<b>${cat}</b><br/>`;
+        params.forEach(p => { html += `${p.marker}${p.seriesName}：${p.value}%<br/>`; });
+        return html;
+      }
+    },
+    legend: { bottom: 0, textStyle: { color: textColor }, data: ['实际占比', '门槛线'] },
+    xAxis: {
+      type: 'category',
+      data: categories,
+      axisLabel: { color: textColor, fontSize: 11 },
+      axisLine: { lineStyle: { color: axisColor } }
+    },
+    yAxis: {
+      type: 'value', min: 0, max: 100,
+      axisLabel: { color: textColor, formatter: '{value}%' },
+      splitLine: { lineStyle: { color: splitColor } },
+      axisLine: { lineStyle: { color: axisColor } }
+    },
+    series: [
+      {
+        name: '实际占比',
+        type: 'bar',
+        barWidth: 50,
+        data: actualVals.map((v, i) => ({
+          value: v,
+          itemStyle: {
+            color: v >= thresholds[i]
+              ? (isDark ? { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: '#00ff88' }, { offset: 1, color: '#00a040' }] }
+                         : { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: '#10ac84' }, { offset: 1, color: '#00897b' }] })
+              : (isDark ? { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: '#ff6b7a' }, { offset: 1, color: '#c03040' }] }
+                         : { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: '#ee5a24' }, { offset: 1, color: '#d63150' }] }),
+            borderRadius: [4, 4, 0, 0]
+          }
+        })),
+        label: { show: true, position: 'top', color: textColor, fontSize: 12, fontWeight: 700, formatter: '{c}%' }
+      },
+      {
+        name: '门槛线',
+        type: 'scatter',
+        symbol: 'line',
+        symbolSize: [50, 3],
+        data: thresholds.map((v, i) => [i, v]),
+        itemStyle: { color: isDark ? '#ff4757' : '#ee5a24' },
+        label: { show: true, position: 'right', color: isDark ? '#ff4757' : '#ee5a24', fontSize: 11, fontWeight: 700, formatter: p => `${p.value[1]}%` }
+      }
+    ]
+  });
+
+  // 已入职学历分布
+  chartEduJoined = echarts.init(document.getElementById('chart-edu-joined'));
+  chartEduJoined.setOption({
+    backgroundColor: bgColor,
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    legend: { bottom: 0, textStyle: { color: textColor, fontSize: 10 }, itemWidth: 8 },
+    series: [{
+      type: 'pie',
+      radius: ['35%', '65%'],
+      center: ['50%', '44%'],
+      label: { color: textColor, fontSize: 10 },
+      itemStyle: { borderRadius: 3, borderColor: 'transparent', borderWidth: 2 },
+      data: DATA.eduDistJoined.map((d, i) => ({
+        ...d,
+        itemStyle: { color: [isDark ? '#4a9eff' : '#4361ee', isDark ? '#38d9f5' : '#0abde3', isDark ? '#ffc53d' : '#f9a825', isDark ? '#b87fff' : '#8e44ad'][i] }
+      }))
+    }]
+  });
+
+  // 已入职目标院校分布
+  chartSchoolJoined = echarts.init(document.getElementById('chart-school-joined'));
+  chartSchoolJoined.setOption({
+    backgroundColor: bgColor,
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    legend: { bottom: 0, textStyle: { color: textColor, fontSize: 10 }, itemWidth: 8 },
+    series: [{
+      type: 'pie',
+      radius: ['35%', '65%'],
+      center: ['50%', '44%'],
+      label: { color: textColor, fontSize: 10 },
+      itemStyle: { borderRadius: 3, borderColor: 'transparent', borderWidth: 2 },
+      data: DATA.schoolDistJoined.map((d, i) => ({
+        ...d,
+        itemStyle: { color: [isDark ? '#2ed89a' : '#10ac84', isDark ? '#ffc53d' : '#f9a825', isDark ? '#7a9cc0' : '#8899bb'][i] }
+      }))
+    }]
+  });
+
+  // ========== 新增图表 ==========
+  // 1. Offer发放结果分布（圆环图）
+  chartOfferStatus = echarts.init(document.getElementById('chart-offer-status'));
+  chartOfferStatus.setOption({
+    backgroundColor: bgColor,
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    legend: { orient: 'vertical', right: 8, top: 'center', textStyle: { color: textColor, fontSize: 11 }, itemWidth: 10 },
+    color: [isDark ? '#2ed89a' : '#10ac84', isDark ? '#ff6b7a' : '#ee5a24', isDark ? '#4a9eff' : '#4361ee', isDark ? '#ffc53d' : '#f9a825', isDark ? '#b87fff' : '#8e44ad'],
+    series: [{
+      type: 'pie',
+      radius: ['38%', '65%'],
+      center: ['35%', '50%'],
+      avoidLabelOverlap: true,
+      label: { show: true, color: textColor, fontSize: 11 },
+      labelLine: { lineStyle: { color: axisColor } },
+      itemStyle: { borderRadius: 4, borderColor: 'transparent', borderWidth: 2 },
+      data: DATA.offerStatus
+    }]
+  });
+
+  // 2. 放弃入职原因分析（水平条形图，渐变青蓝色）
+  chartRejectReason = echarts.init(document.getElementById('chart-reject-reason'));
+  chartRejectReason.setOption({
+    backgroundColor: bgColor,
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
+      formatter: '{b}: <b>{c}人</b>（占放弃总数 {d}%）' },
+    grid: { left: 80, right: 20, top: 10, bottom: 30 },
+    xAxis: { type: 'value', axisLabel: { color: textColor, fontSize: 10 }, splitLine: { lineStyle: { color: splitColor } }, axisLine: { lineStyle: { color: axisColor } } },
+    yAxis: { type: 'category', data: DATA.rejectReasons.map(d => d.name), axisLabel: { color: textColor, fontSize: 11 }, axisLine: { lineStyle: { color: axisColor } } },
+    series: [{
+      type: 'bar',
+      data: DATA.rejectReasons.map(d => d.value),
+      itemStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+          { offset: 0, color: isDark ? '#4a9eff' : '#4361ee' },
+          { offset: 1, color: isDark ? '#38d9f5' : '#0abde3' }
+        ]),
+        borderRadius: [0, 4, 4, 0]
+      },
+      label: { show: true, position: 'right', color: textColor, fontSize: 11, formatter: '{c}人' }
+    }]
+  });
+
+  // 3. 入职岗位序列分布（横向条形图，前三项标黄）
+  chartSequence = echarts.init(document.getElementById('chart-sequence'));
+  chartSequence.setOption({
+    backgroundColor: bgColor,
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
+      formatter: '{b}: <b>{c}人</b>' },
+    grid: { left: 120, right: 40, top: 10, bottom: 30 },
+    xAxis: { type: 'value', axisLabel: { color: textColor, fontSize: 10 }, splitLine: { lineStyle: { color: splitColor } }, axisLine: { lineStyle: { color: axisColor } } },
+    yAxis: { type: 'category', data: DATA.sequence.map(d => d.name), axisLabel: { color: textColor, fontSize: 10 }, axisLine: { lineStyle: { color: axisColor } } },
+    series: [{
+      type: 'bar',
+      data: DATA.sequence.map((d, i) => ({
+        value: d.value,
+        itemStyle: {
+          color: d.highlight
+            ? new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: isDark ? '#ffc53d' : '#f9a825' },
+                { offset: 1, color: isDark ? '#ffa940' : '#fb8c00' }
+              ])
+            : new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: isDark ? '#4a9eff' : '#4361ee' },
+                { offset: 1, color: isDark ? '#38d9f5' : '#0abde3' }
+              ]),
+          borderRadius: [0, 4, 4, 0]
+        }
+      })),
+      label: { show: true, position: 'right', color: textColor, fontSize: 11, formatter: '{c}人' }
+    }]
+  });
+
+  // 4. 渠道 Offer→入职转化率对比（分组柱状图）
+  chartChannelConv = echarts.init(document.getElementById('chart-channel-conv'));
+  const channelNames = DATA.channelConv.map(d => d.name);
+  const offerVals = DATA.channelConv.map(d => d.offer);
+  const onboardVals = DATA.channelConv.map(d => d.onboard);
+  chartChannelConv.setOption({
+    backgroundColor: bgColor,
+    tooltip: { trigger: 'axis',
+      formatter: params => {
+        const d = DATA.channelConv[params[0].dataIndex];
+        const rate = d.offer > 0 ? (d.onboard / d.offer * 100).toFixed(1) + '%' : 'N/A';
+        return `<b>${d.name}</b><br/>Offer发放: ${d.offer}人<br/>已入职: ${d.onboard}人<br/>转化率: <b>${rate}</b>`;
+      }
+    },
+    legend: { data: ['Offer发放', '已入职'], top: 0, textStyle: { color: textColor, fontSize: 11 } },
+    grid: { left: 60, right: 20, top: 40, bottom: 30 },
+    xAxis: { type: 'category', data: channelNames, axisLabel: { color: textColor, fontSize: 10, rotate: 15 }, axisLine: { lineStyle: { color: axisColor } } },
+    yAxis: { type: 'value', axisLabel: { color: textColor }, splitLine: { lineStyle: { color: splitColor } }, axisLine: { lineStyle: { color: axisColor } } },
+    series: [
+      { name: 'Offer发放', type: 'bar', data: offerVals, itemStyle: { color: isDark ? '#4a9eff' : '#4361ee' } },
+      { name: '已入职', type: 'bar', data: onboardVals, itemStyle: { color: isDark ? '#2ed89a' : '#10ac84' } }
+    ]
+  });
+}
+
+// ========== 初始化 ==========
+window.addEventListener('resize', () => {
+  chartFunnel && chartFunnel.resize();
+  chartSourceOffer && chartSourceOffer.resize();
+  chartSourceOnboard && chartSourceOnboard.resize();
+  chartTrend && chartTrend.resize();
+  chartDemand && chartDemand.resize();
+  chartThreshold && chartThreshold.resize();
+  chartEduJoined && chartEduJoined.resize();
+  chartSchoolJoined && chartSchoolJoined.resize();
+  chartOfferStatus && chartOfferStatus.resize();
+  chartRejectReason && chartRejectReason.resize();
+  chartSequence && chartSequence.resize();
+  chartChannelConv && chartChannelConv.resize();
+});
+
+initCharts();
+</script>
+</body>
+</html>
